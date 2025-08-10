@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Aplikasi Web</title>
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-title" content="Aplikasi">
+    
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background-color: #f0f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        #content-container {
+            width: 100%;
+            height: 100%;
+        }
+        iframe {
+            border: none;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        #fallback-message {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        #fallback-message h3 {
+            color: #333;
+        }
+        #fallback-message p {
+            color: #666;
+            margin-bottom: 24px;
+        }
+        #open-link {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="content-container">
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const parts = [
+                'aHR0cHM6Ly8=', 
+                'bG9jYWx6ZXJvOTcuZ2l0aHViLmlv', 
+                'L3Npc3RlbS1wcmVzZW5zaS8='
+            ];
+
+            function decode(data) {
+                try {
+                    return atob(data);
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            const finalUrl = decode(parts[0]) + decode(parts[1]) + decode(parts[2]);
+            const container = document.getElementById('content-container');
+            let iframeLoaded = false;
+
+            if (container) {
+                const iframe = document.createElement('iframe');
+                iframe.allow = 'geolocation';
+                iframe.src = finalUrl;
+                
+                iframe.onload = function() {
+                    iframeLoaded = true;
+                };
+
+                container.appendChild(iframe);
+
+                setTimeout(function() {
+                    if (!iframeLoaded) {
+                        container.innerHTML = '';
+                        const fallback = document.createElement('div');
+                        fallback.id = 'fallback-message';
+                        fallback.style.display = 'flex';
+                        fallback.innerHTML = `
+                            <h3>Gagal Memuat Halaman</h3>
+                            <p>Halaman tidak bisa ditampilkan di sini karena alasan keamanan. Silakan buka secara langsung.</p>
+                            <a id="open-link" href="${finalUrl}" target="_blank">Buka Aplikasi</a>
+                        `;
+                        container.appendChild(fallback);
+                    }
+                }, 5000);
+            }
+        });
+    </script>
+
+</body>
+</html>
